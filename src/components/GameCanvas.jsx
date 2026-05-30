@@ -1177,7 +1177,7 @@ export default function GameCanvas({
       const baseX = GOAL_COL * TILE + 18, groundTop = GROUND_ROW * TILE;
       const k = (112 / FRAMES['flag'][3]) * (1 + Math.sin(tick * 0.08) * 0.015);
       const goalText = (propsRef.current.t.goal || 'GOAL').toUpperCase();
-      ctx.font = '10px "Press Start 2P", monospace'; ctx.textAlign = 'center';
+      ctx.font = '10px "Lalezar", system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(goalText, baseX + 8, groundTop - 120);
       ctx.fillStyle = '#ffe88a'; ctx.fillText(goalText, baseX + 6, groundTop - 122);
       ctx.textAlign = 'left';
@@ -1236,7 +1236,7 @@ export default function GameCanvas({
       }
 
       ctx.save();
-      ctx.font = 'bold 16px "Press Start 2P", monospace'; ctx.textAlign = 'center';
+      ctx.font = 'bold 16px "Lalezar", system-ui, sans-serif'; ctx.textAlign = 'center';
       for (const f of floats) {
         ctx.globalAlpha = Math.max(0, f.life);
         const text = toKurdishNums(f.text, propsRef.current.lang);
@@ -1250,7 +1250,7 @@ export default function GameCanvas({
 
     function drawLoading() {
       ctx.fillStyle = '#1a1230'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      ctx.fillStyle = '#ffd23f'; ctx.font = '16px "Press Start 2P", monospace';
+      ctx.fillStyle = '#ffd23f'; ctx.font = '16px "Lalezar", system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('LOADING...', VIEW_W/2, VIEW_H/2);
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
