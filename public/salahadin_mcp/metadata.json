@@ -1,0 +1,70 @@
+{
+  "group_id": null,
+  "states": [
+    {
+      "character": {
+        "id": "35b34fb0-32a5-46c1-99a6-fce74a393ab4",
+        "name": "Salahadin",
+        "prompt": "Salahadin Ayyubi Kurdish hero, conical steel and gold helmet with white turban wrap, mail aventail neck guard, full beard, green tunic, gold chainmail scale breastplate, red sash belt, curved Kurdish khanjar dagger at waist, side view, pixel art, 16-bit game sprite",
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-05-30T18:40:14.82459+00:00"
+      },
+      "folder": "Salahadin",
+      "frames": {
+        "rotations": {
+          "south": "Salahadin/rotations/south.png",
+          "south-east": "Salahadin/rotations/south-east.png",
+          "east": "Salahadin/rotations/east.png",
+          "north-east": "Salahadin/rotations/north-east.png",
+          "north": "Salahadin/rotations/north.png",
+          "north-west": "Salahadin/rotations/north-west.png",
+          "west": "Salahadin/rotations/west.png",
+          "south-west": "Salahadin/rotations/south-west.png"
+        },
+        "animations": {
+          "running-3e25fb94": {
+            "east": [
+              "Salahadin/animations/running-3e25fb94/east/frame_000.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_001.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_002.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_003.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_004.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_005.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_006.png",
+              "Salahadin/animations/running-3e25fb94/east/frame_007.png"
+            ]
+          },
+          "animating-c8d5ac0f": {
+            "east": [
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_000.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_001.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_002.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_003.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_004.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_005.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_006.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_007.png",
+              "Salahadin/animations/animating-c8d5ac0f/east/frame_008.png"
+            ]
+          },
+          "animating-2d623e10": {
+            "east": [
+              "Salahadin/animations/animating-2d623e10/east/frame_000.png",
+              "Salahadin/animations/animating-2d623e10/east/frame_001.png",
+              "Salahadin/animations/animating-2d623e10/east/frame_002.png",
+              "Salahadin/animations/animating-2d623e10/east/frame_003.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.0",
+  "export_date": "2026-05-30T19:07:44.194863"
+}
