@@ -22,6 +22,7 @@ html, body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -33,6 +34,7 @@ body {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 18px 12px;
   gap: 14px;
   -webkit-font-smoothing: antialiased;
@@ -106,7 +108,9 @@ canvas#game {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  touch-action: none;
 }
 
 /* Fullscreen layouts (Native & Pseudo) */
@@ -115,9 +119,9 @@ canvas#game {
   top: 0 !important;
   left: 0 !important;
   width: 100vw !important;
-  height: 100vh !important;
+  height: 100dvh !important;
   max-width: 100vw !important;
-  max-height: 100vh !important;
+  max-height: 100dvh !important;
   z-index: 999999 !important;
   background: radial-gradient(1200px 600px at 50% -10%, #2a2150 0%, #160f2c 55%, #0e0a1f 100%) !important;
   display: flex !important;
@@ -135,8 +139,8 @@ canvas#game {
 .wrap:fullscreen #frame, .wrap:-webkit-full-screen #frame, .wrap.pseudo-fullscreen #frame {
   width: 100% !important;
   height: 100% !important;
-  max-width: calc((100vh - 40px) * 960 / 528) !important;
-  max-height: calc(100vh - 40px) !important;
+  max-width: calc((100dvh - 40px) * 960 / 528) !important;
+  max-height: calc(100dvh - 40px) !important;
   aspect-ratio: 960 / 528 !important;
   border: none !important;
   box-shadow: none !important;
@@ -197,7 +201,7 @@ canvas#game {
   position: absolute;
   top: 10px;
   right: 12px;
-  z-index: 7;
+  z-index: 10;
   display: flex;
   gap: 8px;
 }
@@ -206,8 +210,8 @@ canvas#game {
   font-family: "Lalezar", system-ui, sans-serif;
   font-size: 18px;
   color: var(--cream);
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   cursor: pointer;
   background: linear-gradient(#3a2c63, #271c45);
@@ -217,6 +221,14 @@ canvas#game {
   place-items: center;
   user-select: none;
   transition: transform .06s, box-shadow .06s;
+}
+
+.menu-iconbtn {
+  width: auto;
+  min-width: 64px;
+  padding: 0 11px;
+  font-size: 13px;
+  letter-spacing: .4px;
 }
 
 .iconbtn:active {
@@ -321,7 +333,7 @@ canvas#game {
   gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
-  width: min(560px, 100%);
+  width: min(720px, 100%);
   margin-top: 6px;
 }
 
@@ -405,6 +417,34 @@ canvas#game {
   background: #ffd23f;
 }
 
+.char-preview.kurdish-warrior-custom {
+  background-color: #18132b;
+  background-image: url('/kurdish-warrior/warrior-girl-spritesheet.png');
+  background-size: 800% 300%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.char-preview.kurdish-warrior-custom::before,
+.char-preview.kurdish-warrior-custom::after {
+  display: none;
+}
+
+.char-preview.kazhal-custom {
+  background-color: #18132b;
+  background-image: url('/kurdish-warrior/kazhal-walk-game.png');
+  background-size: 500% 500%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.char-preview.kazhal-custom::before,
+.char-preview.kazhal-custom::after {
+  display: none;
+}
+
 .char-preview.kurdish-male {
   background: linear-gradient(#7861d4 0 56%, #3a2a73 56%);
 }
@@ -420,7 +460,7 @@ canvas#game {
 
 /* Custom CSS Salahadin Preview Injector */
 .char-preview.kurdish-male-custom {
-  background-image: url('/public/salahadin_mcp/Salahadin/rotations/south.png');
+  background-image: url('/salahadin_mcp/Salahadin/rotations/south.png');
   background-size: 160% 120%;
   background-position: center top -4px;
   background-repeat: no-repeat;
@@ -531,6 +571,7 @@ canvas#game {
   border: none;
   border-radius: 6px;
   padding: 6px 10px;
+  min-height: 36px;
   cursor: pointer;
   transition: background .12s, color .12s;
 }
@@ -696,6 +737,7 @@ canvas#game {
   width: 100%;
   max-width: 960px;
   gap: 12px;
+  justify-content: space-between;
   user-select: none;
 }
 
@@ -706,6 +748,10 @@ canvas#game {
 #touch .pad {
   display: flex;
   gap: 12px;
+}
+
+#touch .action-pad {
+  margin-left: auto;
 }
 
 .tbtn {
@@ -918,5 +964,408 @@ canvas#game {
   }
   .hud-group {
     gap: 8px;
+  }
+}
+
+/* Mobile portrait keeps the complete game stack scrollable and touchable. */
+@media (max-width: 700px) and (orientation: portrait) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  body {
+    min-height: 100dvh;
+    justify-content: flex-start;
+    padding: max(10px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .wrap {
+    gap: 8px;
+  }
+
+  .titlebar span,
+  .hint {
+    display: none;
+  }
+
+  #frame {
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  #top-buttons {
+    top: 6px;
+    right: 6px;
+    gap: 5px;
+  }
+
+  .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .menu-iconbtn {
+    width: auto;
+    min-width: 58px;
+  }
+
+  .lang-selector {
+    gap: 2px;
+    margin-right: 0;
+    padding: 2px;
+  }
+
+  .lang-selector button {
+    min-height: 40px;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+
+  #touch.show {
+    gap: 8px;
+  }
+
+  #touch .pad {
+    gap: 8px;
+  }
+
+  .tbtn {
+    min-width: 58px;
+    height: 62px;
+    border-radius: 13px;
+    font-size: 20px;
+  }
+
+  #t-jump {
+    min-width: 76px;
+  }
+
+  .state-playing .react-hud,
+  .state-paused .react-hud {
+    padding-right: 174px;
+  }
+
+  .state-playing #btn-fullscreen,
+  .state-paused #btn-fullscreen,
+  .hud-score {
+    display: none;
+  }
+
+  .hud-heart {
+    width: 18px;
+    height: 18px;
+  }
+
+  .hud-coin-icon {
+    width: 12px;
+    height: 16px;
+  }
+}
+
+/* Mobile web landscape: preserve the 960x528 stage and overlay controls at the
+   safe edges, so the game uses the full screen without stretching its art. */
+@media (orientation: landscape) and (max-height: 700px) and (max-width: 1200px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    min-height: 100dvh;
+    padding: 0;
+    justify-content: center;
+    touch-action: none;
+  }
+
+  .wrap,
+  .wrap:fullscreen,
+  .wrap:-webkit-full-screen,
+  .wrap.pseudo-fullscreen {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .titlebar,
+  .hint {
+    display: none !important;
+  }
+
+  #frame,
+  .wrap:fullscreen #frame,
+  .wrap:-webkit-full-screen #frame,
+  .wrap.pseudo-fullscreen #frame,
+  .wrap:fullscreen.has-touch #frame,
+  .wrap:-webkit-full-screen.has-touch #frame,
+  .wrap.pseudo-fullscreen.has-touch #frame {
+    width: min(100vw, calc(100dvh * 960 / 528)) !important;
+    height: min(100dvh, calc(100vw * 528 / 960)) !important;
+    max-width: none !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    margin: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #scanlines,
+  #vignette {
+    border-radius: 0;
+  }
+
+  #scanlines {
+    opacity: .22;
+  }
+
+  #vignette {
+    box-shadow: inset 0 0 70px rgba(0,0,0,.32);
+  }
+
+  #top-buttons {
+    position: fixed;
+    top: max(6px, env(safe-area-inset-top));
+    right: max(7px, env(safe-area-inset-right));
+    gap: 5px;
+  }
+
+  .iconbtn {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    font-size: 16px;
+    background: rgba(35, 25, 63, .9);
+  }
+
+  .menu-iconbtn {
+    width: auto;
+    min-width: 60px;
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .state-playing #btn-fullscreen,
+  .state-paused #btn-fullscreen {
+    display: none;
+  }
+
+  .react-hud {
+    position: fixed;
+    top: 0;
+    left: max(0px, env(safe-area-inset-left));
+    right: 0;
+    width: 100%;
+    height: 48px;
+    padding: 0 calc(164px + env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+    font-size: clamp(9px, 1.7vw, 15px);
+    gap: 7px;
+  }
+
+  .hud-group {
+    gap: clamp(5px, 1.4vw, 12px);
+  }
+
+  .hud-item {
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .hud-heart {
+    width: clamp(15px, 2.5vw, 21px);
+    height: clamp(15px, 2.5vw, 21px);
+  }
+
+  .hud-coin-icon {
+    width: 12px;
+    height: 16px;
+  }
+
+  #touch.show,
+  .wrap:fullscreen #touch,
+  .wrap:-webkit-full-screen #touch,
+  .wrap.pseudo-fullscreen #touch {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    width: 100% !important;
+    height: 100dvh;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  #touch .pad {
+    gap: 9px;
+    pointer-events: none;
+  }
+
+  #touch .action-pad {
+    margin-left: auto;
+  }
+
+  .tbtn {
+    flex: 0 0 auto;
+    width: clamp(54px, 9vw, 68px);
+    min-width: 54px;
+    height: clamp(54px, 9vw, 68px) !important;
+    border-radius: 14px !important;
+    font-size: 20px !important;
+    opacity: .88;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #t-jump {
+    width: clamp(72px, 12vw, 92px);
+    font-size: 12px !important;
+  }
+
+  #t-shoot {
+    font-size: 20px !important;
+  }
+
+  .overlay {
+    gap: 6px;
+    padding: 56px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    backdrop-filter: none;
+  }
+
+  #ov-title .title-logo {
+    font-size: clamp(18px, 4vw, 28px);
+  }
+
+  #ov-title .title-sub,
+  #ov-title .kicker,
+  #ov-title .ctrls {
+    display: none;
+  }
+
+  .title-tabs {
+    margin: 0 0 2px;
+    gap: 7px;
+  }
+
+  .tab-btn {
+    min-height: 40px;
+    padding: 5px 13px;
+    font-size: 13px;
+  }
+
+  .level-select-grid-4col {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: min(780px, 100%);
+    gap: 6px;
+    margin: 1px 0;
+  }
+
+  .level-card {
+    min-width: 0;
+    padding: 5px 4px;
+    gap: 3px;
+    border-radius: 9px;
+  }
+
+  .level-badge {
+    padding: 2px 5px;
+    font-size: 9px;
+  }
+
+  .level-title {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+
+  .level-desc {
+    display: none;
+  }
+
+  .character-select {
+    width: min(760px, 100%);
+    gap: 7px;
+  }
+
+  .character-card {
+    width: min(170px, 23%);
+    min-height: 78px;
+    padding: 7px;
+  }
+
+  #btn-start {
+    margin-top: 4px !important;
+    padding: 7px 20px;
+    font-size: 14px;
+  }
+
+  .scorecard {
+    padding: 8px 16px;
+    line-height: 1.65;
+  }
+
+  .overlay .btn {
+    min-height: 44px;
+    padding: 7px 16px;
+    font-size: 14px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  .react-hud {
+    height: 42px;
+    padding-right: calc(154px + env(safe-area-inset-right));
+  }
+
+  .iconbtn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .menu-iconbtn {
+    width: auto;
+    min-width: 58px;
+  }
+
+  .overlay {
+    padding-top: 45px;
+  }
+
+  #ov-title .title-logo {
+    font-size: 18px;
+  }
+
+  #ov-title h3 {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 650px) {
+  .hud-score {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 570px) {
+  .hud-lives {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .blink {
+    animation: none;
   }
 }

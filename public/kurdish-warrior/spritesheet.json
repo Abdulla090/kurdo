@@ -1,0 +1,26 @@
+{
+  "name": "Rojin",
+  "image": "warrior-girl-spritesheet.png",
+  "dimensions": {
+    "width": 1024,
+    "height": 384
+  },
+  "grid": {
+    "columns": 8,
+    "rows": 3
+  },
+  "animations": {
+    "walk": { "row": 0, "frames": 8, "fps": 10 },
+    "run": { "row": 1, "frames": 8, "fps": 15 },
+    "jump": { "row": 2, "frames": 8, "fps": 12 }
+  },
+  "direction": "right",
+  "cell": {
+    "width": 128,
+    "height": 128,
+    "baseline": 126
+  },
+  "background": "transparent",
+  "source": "art-source/rojin-ai-source.png",
+  "normalizer": "scripts/normalize_rojin_spritesheet.py"
+}

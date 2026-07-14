@@ -32,13 +32,15 @@ const TRANSLATIONS = {
     time_bonus: "پاداشتی کات",
     total_score: "کۆی خاڵەکان",
     main_menu: "پەڕەی سەرەکی",
+    menu_short: "مێنیو",
     next_level: "قۆناغی داهاتوو",
     goal: "ئامانج",
     lives: "ژیان",
     hp: "تەندروستی",
     time: "کات",
     character_desc_leaf: "پاڵەوانی کلاسیک",
-    character_desc_kurdish: "پاڵەوانی کچ",
+    character_desc_kurdish: "شەڕڤانی کوردی",
+    character_desc_kazhal: "تیرهاوێژی خێرا",
     character_desc_saladin: "پاڵەوانی ئەیوبی",
     badge_l1: "قۆناغی ١",
     title_l1: "گردەکان",
@@ -61,6 +63,15 @@ const TRANSLATIONS = {
     badge_l7: "قۆناغی ٧ [دیوانەکار]",
     title_l7: "کۆتایی هۆش",
     level_desc_mindend: "هەموو تەڵەکان یەکجار. ئایا دەتوانیت؟",
+    badge_l8: "قۆناغی ٨ [بروسکە]",
+    title_l8: "دەربەندی بروسکەی زاگرۆس",
+    level_desc_zagros_storm: "ڕام و پڵنگی بەفراوی لە ناو زریاندا",
+    badge_l9: "قۆناغی ٩ [تەم]",
+    title_l9: "گوندی تەم‌گرتووی هەورامان",
+    level_desc_hewraman_mist: "سەربانی بەردین و غۆڵی شاخستان",
+    badge_l10: "قۆناغی ١٠ [ئاگر]",
+    title_l10: "قەڵای ئاگری نەورۆز",
+    level_desc_newroz_fire: "ڕێگای مەشخەڵەکان و ڕۆحی ئاگر",
     prepare_mind: "ئاگاداربە! تەڵەکان لێرەن!",
     pure_skill: "تەنها بەهرە! بێ تەڵە!",
     lol_try_again: "هاها! دووبارە هەوڵبدەرەوە!",
@@ -96,13 +107,15 @@ const TRANSLATIONS = {
     time_bonus: "タイムボーナス",
     total_score: "トータルスコア",
     main_menu: "タイトルへ",
+    menu_short: "メニュー",
     next_level: "つぎのステージ",
     goal: "ゴール",
     lives: "ライフ",
     hp: "HP",
     time: "タイム",
     character_desc_leaf: "クラシックヒーロー",
-    character_desc_kurdish: "女性ヒーロー",
+    character_desc_kurdish: "クルドの女戦士",
+    character_desc_kazhal: "俊足の槍戦士",
     character_desc_saladin: "アイユーブ朝の英雄",
     badge_l1: "Level 1",
     title_l1: "草原の丘",
@@ -125,6 +138,15 @@ const TRANSLATIONS = {
     badge_l7: "Level 7 [狂]",
     title_l7: "精神崩壊",
     level_desc_mindend: "全ての罠が同時に。できるか？",
+    badge_l8: "Level 8 [雷]",
+    title_l8: "ザグロス雷峠",
+    level_desc_zagros_storm: "嵐の中で山羊と氷豹に挑め",
+    badge_l9: "Level 9 [霧]",
+    title_l9: "霧のハウラマン村",
+    level_desc_hewraman_mist: "石造りの屋根と山のゴーレム",
+    badge_l10: "Level 10 [炎]",
+    title_l10: "ネウロズ炎の城塞",
+    level_desc_newroz_fire: "松明の道と炎の精霊",
     prepare_mind: "罠に注意しろ！",
     pure_skill: "純粋な技術！罠なし！",
     lol_try_again: "ハハ！もう一回！",
@@ -160,13 +182,15 @@ const TRANSLATIONS = {
     time_bonus: "Time Bonus",
     total_score: "Total Score",
     main_menu: "Main Menu",
+    menu_short: "MENU",
     next_level: "Next Level",
     goal: "GOAL",
     lives: "Lives",
     hp: "HP",
     time: "Time",
     character_desc_leaf: "Classic hero",
-    character_desc_kurdish: "Female hero",
+    character_desc_kurdish: "Kurdish sun warrior",
+    character_desc_kazhal: "Swift spear warrior",
     character_desc_saladin: "Ayyubid hero",
     badge_l1: "Level 1",
     title_l1: "The Hills",
@@ -189,6 +213,15 @@ const TRANSLATIONS = {
     badge_l7: "Level 7 [INSANE]",
     title_l7: "Mind's End",
     level_desc_mindend: "Every trap at once. Can you survive?",
+    badge_l8: "Level 8 [STORM]",
+    title_l8: "Zagros Thunder Pass",
+    level_desc_zagros_storm: "Armored rams and ice leopards in the storm",
+    badge_l9: "Level 9 [MIST]",
+    title_l9: "Hewraman Mist Village",
+    level_desc_hewraman_mist: "Stone rooftops and mountain golems",
+    badge_l10: "Level 10 [FIRE]",
+    title_l10: "Newroz Fire Citadel",
+    level_desc_newroz_fire: "A torchlit road through fire spirits",
     prepare_mind: "Watch out! Traps are here!",
     pure_skill: "Pure skill! No traps!",
     lol_try_again: "Haha! Try again!",
@@ -204,7 +237,7 @@ export default function App() {
   const [lang, setLang] = useState('ku'); // Defaults to Kurdish Sorani!
   const t = TRANSLATIONS[lang];
 
-  const [selectedCharacter, setSelectedCharacter] = useState('kurdish-male'); // Defaults to Saladin/Kurdish-Male!
+  const [selectedCharacter, setSelectedCharacter] = useState('kurdish'); // Showcase Rojin, the Kurdish warrior.
   const [currentLevel, setCurrentLevel] = useState(0);
   const [gameState, setGameState] = useState('title'); // title | playing | paused | win | over
 
@@ -227,9 +260,40 @@ export default function App() {
 
   // Detect touch capability
   useEffect(() => {
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-      setIsTouchDevice(true);
-    }
+    const coarsePointer = window.matchMedia?.('(pointer: coarse)');
+    const updateTouchCapability = () => {
+      setIsTouchDevice(Boolean(
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        coarsePointer?.matches
+      ));
+    };
+
+    updateTouchCapability();
+    coarsePointer?.addEventListener?.('change', updateTouchCapability);
+    return () => coarsePointer?.removeEventListener?.('change', updateTouchCapability);
+  }, []);
+
+  // Never leave a movement key held when the tab/app loses focus.
+  useEffect(() => {
+    const releaseInputs = () => {
+      keysRef.current.left = false;
+      keysRef.current.right = false;
+      keysRef.current.jump = false;
+      keysRef.current.run = false;
+    };
+    const handleVisibility = () => {
+      if (!document.hidden) return;
+      releaseInputs();
+      setGameState(state => state === 'playing' ? 'paused' : state);
+    };
+
+    window.addEventListener('blur', releaseInputs);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('blur', releaseInputs);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
   // Keyboard handlers
@@ -348,6 +412,20 @@ export default function App() {
     setGameState('playing');
   };
 
+  const restartGame = () => {
+    // A brief title transition gives the canvas engine an explicit reset signal.
+    setGameState('title');
+    window.requestAnimationFrame(() => setGameState('playing'));
+  };
+
+  const returnToMenu = () => {
+    keysRef.current.left = false;
+    keysRef.current.right = false;
+    keysRef.current.jump = false;
+    keysRef.current.run = false;
+    setGameState('title');
+  };
+
   const handleStateChange = (newState) => {
     if (newState === 'win' || newState === 'over') {
       setBestScore(prev => Math.max(prev, score));
@@ -363,7 +441,7 @@ export default function App() {
   };
 
   return (
-    <div className={`wrap ${isTouchDevice ? 'has-touch' : ''}`}>
+    <div className={`wrap state-${gameState} ${isTouchDevice ? 'has-touch' : ''}`}>
       <div className="titlebar">
         <h1>{lang === 'ku' ? 'گەشتی لێف و سوپەر کوردۆ' : (lang === 'ja' ? 'リーフのだいぼうけん' : 'Leaf & Super Kurdo Adventure')}</h1>
         <span>— {lang === 'ku' ? 'سەرکێشییەکی بچووکی سەکۆیی' : (lang === 'ja' ? 'ちいさなプラットフォーム・アドベンチャー' : 'a tiny platform adventure')}</span>
@@ -392,32 +470,58 @@ export default function App() {
 
         {/* Global Sound, Pause, and Fullscreen top control button row */}
         <div id="top-buttons">
-          <div className="lang-selector">
-            <button className={lang === 'ku' ? 'active' : ''} onClick={() => setLang('ku')}>سۆرانی</button>
-            <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
-            <button className={lang === 'ja' ? 'active' : ''} onClick={() => setLang('ja')}>日本語</button>
-          </div>
+          {gameState === 'title' && (
+            <div className="lang-selector" aria-label="Language">
+              <button className={lang === 'ku' ? 'active' : ''} onClick={() => setLang('ku')}>سۆرانی</button>
+              <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
+              <button className={lang === 'ja' ? 'active' : ''} onClick={() => setLang('ja')}>日本語</button>
+            </div>
+          )}
+
+          {gameState !== 'title' && (
+            <button
+              className="iconbtn menu-iconbtn"
+              id="btn-menu"
+              type="button"
+              title={t.main_menu}
+              aria-label={t.main_menu}
+              onClick={returnToMenu}
+            >
+              {t.menu_short}
+            </button>
+          )}
 
           <button
             className="iconbtn"
             id="btn-mute"
-            title="Mute"
+            type="button"
+            title={t.ctrls_mute}
+            aria-label={t.ctrls_mute}
+            aria-pressed={muted}
             onClick={toggleMute}
           >
             {muted ? '×' : '♪'}
           </button>
-          <button
-            className="iconbtn"
-            id="btn-pause"
-            title="Pause"
-            onClick={togglePause}
-          >
-            II
-          </button>
+          {(gameState === 'playing' || gameState === 'paused') && (
+            <button
+              className="iconbtn"
+              id="btn-pause"
+              type="button"
+              title={gameState === 'paused' ? t.resume : t.ctrls_pause}
+              aria-label={gameState === 'paused' ? t.resume : t.ctrls_pause}
+              aria-pressed={gameState === 'paused'}
+              onClick={togglePause}
+            >
+              {gameState === 'paused' ? '▶' : 'II'}
+            </button>
+          )}
           <button
             className="iconbtn"
             id="btn-fullscreen"
+            type="button"
             title="Fullscreen"
+            aria-label="Fullscreen"
+            aria-pressed={isFullscreen}
             onClick={toggleFullscreen}
           >
             ⛶
@@ -440,7 +544,8 @@ export default function App() {
         {gameState === 'paused' && (
           <PauseOverlay
             onResume={togglePause}
-            onRestart={startGame}
+            onRestart={restartGame}
+            onMenu={returnToMenu}
             t={t}
             lang={lang}
           />
@@ -452,6 +557,7 @@ export default function App() {
             coinCount={coinCount}
             bestScore={bestScore}
             onRetry={startGame}
+            onMenu={returnToMenu}
             t={t}
             lang={lang}
           />
@@ -464,6 +570,7 @@ export default function App() {
             timer={timer}
             bestScore={bestScore}
             onAgain={startGame}
+            onMenu={returnToMenu}
             t={t}
             lang={lang}
           />
@@ -485,7 +592,7 @@ export default function App() {
       </div>
 
       <TouchControls
-        isVisible={isTouchDevice}
+        isVisible={isTouchDevice && gameState === 'playing'}
         onTouchStateChange={handleTouchStateChange}
         onShoot={() => shootTriggerRef.current()}
       />

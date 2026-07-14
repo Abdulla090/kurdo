@@ -1,0 +1,24 @@
+{
+  "name": "Kazhal",
+  "grid": {
+    "columns": 5,
+    "rows": 5,
+    "frames": 25
+  },
+  "cell": {
+    "width": 128,
+    "height": 128,
+    "groundBaseline": 126
+  },
+  "renderSize": {
+    "width": 148,
+    "height": 120
+  },
+  "animations": {
+    "walk": { "image": "kazhal-walk-game.png", "fps": 12 },
+    "run": { "image": "kazhal-run-game.png", "fps": 18 }
+  },
+  "direction": "right",
+  "background": "transparent",
+  "normalizer": "scripts/normalize_kazhal_spritesheets.py"
+}

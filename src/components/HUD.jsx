@@ -38,24 +38,24 @@ export default function HUD({
   return (
     <div className="react-hud">
       <div className="hud-group">
-        <div className="hud-item" title="Score">
+        <div className="hud-item hud-score" title="Score">
           {t.score.toUpperCase()} <span className="v">{toKurdishNums(pad(score), lang)}</span>
         </div>
-        <div className="hud-item" title="Coins">
+        <div className="hud-item hud-coins" title="Coins">
           <span className="hud-coin-icon" />
           <span className="v">×{toKurdishNums(pad(coinCount, 2), lang)}</span>
         </div>
       </div>
 
-      <div className="hud-item" title="Time Remaining">
+      <div className="hud-item hud-time" title="Time Remaining">
         {t.time.toUpperCase()} <span className="v">{toKurdishNums(pad(Math.ceil(timer), 3), lang)}</span>
       </div>
 
       <div className="hud-group">
-        <div className="hud-item" style={{ gap: '3px' }} title="Health Points">
+        <div className="hud-item hud-health" style={{ gap: '3px' }} title="Health Points">
           {renderHearts()}
         </div>
-        <div className="hud-item" title="Lives">
+        <div className="hud-item hud-lives" title="Lives">
           <div className="hud-life-icon" />
           <span className="v">×{toKurdishNums(lives, lang)}</span>
         </div>

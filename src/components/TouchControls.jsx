@@ -1,10 +1,17 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export default function TouchControls({ isVisible, onTouchStateChange, onShoot }) {
+  useEffect(() => () => {
+    onTouchStateChange('left', false);
+    onTouchStateChange('right', false);
+    onTouchStateChange('jump', false);
+  }, []);
+
   if (!isVisible) return null;
 
   const handleStart = (key, e) => {
     e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     onTouchStateChange(key, true);
   };
 
@@ -19,50 +26,57 @@ export default function TouchControls({ isVisible, onTouchStateChange, onShoot }
         <button
           className="tbtn"
           id="t-left"
-          onTouchStart={(e) => handleStart('left', e)}
-          onTouchEnd={(e) => handleEnd('left', e)}
-          onTouchCancel={(e) => handleEnd('left', e)}
-          onMouseDown={(e) => { e.preventDefault(); onTouchStateChange('left', true); }}
-          onMouseUp={(e) => { e.preventDefault(); onTouchStateChange('left', false); }}
-          onMouseLeave={(e) => { e.preventDefault(); onTouchStateChange('left', false); }}
+          type="button"
+          aria-label="Move left"
+          onPointerDown={(e) => handleStart('left', e)}
+          onPointerUp={(e) => handleEnd('left', e)}
+          onPointerCancel={(e) => handleEnd('left', e)}
+          onLostPointerCapture={(e) => handleEnd('left', e)}
+          onContextMenu={(e) => e.preventDefault()}
         >
           ◀
         </button>
         <button
           className="tbtn"
           id="t-right"
-          onTouchStart={(e) => handleStart('right', e)}
-          onTouchEnd={(e) => handleEnd('right', e)}
-          onTouchCancel={(e) => handleEnd('right', e)}
-          onMouseDown={(e) => { e.preventDefault(); onTouchStateChange('right', true); }}
-          onMouseUp={(e) => { e.preventDefault(); onTouchStateChange('right', false); }}
-          onMouseLeave={(e) => { e.preventDefault(); onTouchStateChange('right', false); }}
+          type="button"
+          aria-label="Move right"
+          onPointerDown={(e) => handleStart('right', e)}
+          onPointerUp={(e) => handleEnd('right', e)}
+          onPointerCancel={(e) => handleEnd('right', e)}
+          onLostPointerCapture={(e) => handleEnd('right', e)}
+          onContextMenu={(e) => e.preventDefault()}
         >
           ▶
         </button>
       </div>
 
-      <button
-        className="tbtn"
-        id="t-shoot"
-        onTouchStart={(e) => { e.preventDefault(); onShoot(); }}
-        onMouseDown={(e) => { e.preventDefault(); onShoot(); }}
-      >
-        ★
-      </button>
+      <div className="pad action-pad">
+        <button
+          className="tbtn"
+          id="t-shoot"
+          type="button"
+          aria-label="Shoot"
+          onPointerDown={(e) => { e.preventDefault(); onShoot(); }}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          ★
+        </button>
 
-      <button
-        className="tbtn"
-        id="t-jump"
-        onTouchStart={(e) => handleStart('jump', e)}
-        onTouchEnd={(e) => handleEnd('jump', e)}
-        onTouchCancel={(e) => handleEnd('jump', e)}
-        onMouseDown={(e) => { e.preventDefault(); onTouchStateChange('jump', true); }}
-        onMouseUp={(e) => { e.preventDefault(); onTouchStateChange('jump', false); }}
-        onMouseLeave={(e) => { e.preventDefault(); onTouchStateChange('jump', false); }}
-      >
-        JUMP
-      </button>
+        <button
+          className="tbtn"
+          id="t-jump"
+          type="button"
+          aria-label="Jump"
+          onPointerDown={(e) => handleStart('jump', e)}
+          onPointerUp={(e) => handleEnd('jump', e)}
+          onPointerCancel={(e) => handleEnd('jump', e)}
+          onLostPointerCapture={(e) => handleEnd('jump', e)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          JUMP
+        </button>
+      </div>
     </div>
   );
 }

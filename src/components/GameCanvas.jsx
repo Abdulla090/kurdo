@@ -68,14 +68,34 @@ export default function GameCanvas({
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const VIEW_W = 960, VIEW_H = 528;
+    const activeCharacter = selectedCharacter;
+    const activeThemeSrc = {
+      7: '/kurdish-expansion/zagros-storm.webp',
+      8: '/kurdish-expansion/hewraman-mist.webp',
+      9: '/kurdish-expansion/newroz-citadel.webp'
+    }[currentLevel];
 
     let assetsReady = false;
     let assetsLoadedCount = 0;
-    // 1 atlas + 1 background + 4 idle + 8 run + 9 jump = 23 total
-    const assetsTotal = 23;
+    const characterAssetCount = activeCharacter === 'kurdish'
+      ? 1
+      : activeCharacter === 'kazhal'
+        ? 2
+        : activeCharacter === 'kurdish-male'
+          ? 21
+          : 0;
+    // Load only the selected hero and current level art. This avoids decoding
+    // every large character/background sheet on mobile before play can start.
+    const assetsTotal = 2 + characterAssetCount + (activeThemeSrc ? 1 : 0);
 
     const atlasImg = new Image();
-    const bgImg = new Image();
+    const backgroundImg = new Image();
+    const kurdishWarriorSheet = new Image();
+    const kazhalSheets = {
+      walk: new Image(),
+      run: new Image()
+    };
+    const kurdishAssetsImg = new Image();
     const salahadinImages = {
       idle: [],
       run: [],
@@ -95,13 +115,34 @@ export default function GameCanvas({
     atlasImg.onerror = _assetDone;
     atlasImg.src = '/atlas.png';
 
-    bgImg.onload = _assetDone;
-    bgImg.onerror = _assetDone;
-    bgImg.src = '/background.jpg';
+    backgroundImg.onload = _assetDone;
+    backgroundImg.onerror = _assetDone;
+    backgroundImg.src = activeThemeSrc || '/background.jpg';
+
+    if (activeCharacter === 'kurdish') {
+      kurdishWarriorSheet.onload = _assetDone;
+      kurdishWarriorSheet.onerror = _assetDone;
+      kurdishWarriorSheet.src = '/kurdish-warrior/warrior-girl-spritesheet.png';
+    }
+
+    if (activeCharacter === 'kazhal') {
+      kazhalSheets.walk.onload = _assetDone;
+      kazhalSheets.walk.onerror = _assetDone;
+      kazhalSheets.walk.src = '/kurdish-warrior/kazhal-walk-game.png';
+      kazhalSheets.run.onload = _assetDone;
+      kazhalSheets.run.onerror = _assetDone;
+      kazhalSheets.run.src = '/kurdish-warrior/kazhal-run-game.png';
+    }
+
+    if (activeThemeSrc) {
+      kurdishAssetsImg.onload = _assetDone;
+      kurdishAssetsImg.onerror = _assetDone;
+      kurdishAssetsImg.src = '/kurdish-expansion/kurdish-assets.png';
+    }
 
     // Preload Salahadin frames using real paths from metadata.json
     // Idle: animating-2d623e10 (4 frames)
-    for (let i = 0; i <= 3; i++) {
+    for (let i = 0; activeCharacter === 'kurdish-male' && i <= 3; i++) {
       const img = new Image();
       img.onload = _assetDone;
       img.onerror = _assetDone;
@@ -109,7 +150,7 @@ export default function GameCanvas({
       salahadinImages.idle.push(img);
     }
     // Run: running-3e25fb94 (8 frames)
-    for (let i = 0; i <= 7; i++) {
+    for (let i = 0; activeCharacter === 'kurdish-male' && i <= 7; i++) {
       const img = new Image();
       img.onload = _assetDone;
       img.onerror = _assetDone;
@@ -117,7 +158,7 @@ export default function GameCanvas({
       salahadinImages.run.push(img);
     }
     // Jump/Fall: animating-c8d5ac0f (9 frames)
-    for (let i = 0; i <= 8; i++) {
+    for (let i = 0; activeCharacter === 'kurdish-male' && i <= 8; i++) {
       const img = new Image();
       img.onload = _assetDone;
       img.onerror = _assetDone;
@@ -277,8 +318,94 @@ export default function GameCanvas({
       }
     }
 
+    function drawKurdishWarriorFrame(row, frame, cx, by, flip) {
+      if (!kurdishWarriorSheet.complete || !kurdishWarriorSheet.naturalWidth) return false;
+
+      const columns = 8;
+      const rows = 3;
+      const sw = kurdishWarriorSheet.naturalWidth / columns;
+      const sh = kurdishWarriorSheet.naturalHeight / rows;
+      const sx = frame * sw;
+      const sy = row * sh;
+      const dw = 104;
+      const dh = 104;
+
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(by));
+      if (flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(kurdishWarriorSheet, sx, sy, sw, sh, -dw / 2, -dh, dw, dh);
+      ctx.restore();
+      return true;
+    }
+
+    function drawKazhalFrame(sheet, frame, cx, by, flip) {
+      if (!sheet.complete || !sheet.naturalWidth) return false;
+
+      const columns = 5;
+      const cell = 128;
+      const sx = (frame % columns) * cell;
+      const sy = Math.floor(frame / columns) * cell;
+      const drawWidth = 148;
+      const drawHeight = 120;
+
+      ctx.save();
+      ctx.translate(Math.round(cx), Math.round(by));
+      if (flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        sheet,
+        sx,
+        sy,
+        cell,
+        cell,
+        -drawWidth / 2,
+        -drawHeight,
+        drawWidth,
+        drawHeight
+      );
+      ctx.restore();
+      return true;
+    }
+
+    const kurdishAssetContentCrops = {
+      // The two block frames have generous transparent padding in the source
+      // atlas. Crop to their painted borders so a 48px block fills its tile.
+      4: { x: 57, y: 96, w: 142, h: 149 },
+      5: { x: 54, y: 95, w: 148, h: 148 }
+    };
+
+    function drawKurdishAsset(frame, cx, by, width, height, flip = false, alpha = 1, cropContent = false) {
+      if (!kurdishAssetsImg.complete || !kurdishAssetsImg.naturalWidth) return false;
+      const cell = 256;
+      const crop = cropContent ? kurdishAssetContentCrops[frame] : null;
+      const sx = (frame % 4) * cell + (crop?.x || 0);
+      const sy = Math.floor(frame / 4) * cell + (crop?.y || 0);
+      const sw = crop?.w || cell;
+      const sh = crop?.h || cell;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(Math.round(cx), Math.round(by));
+      if (flip) ctx.scale(-1, 1);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(kurdishAssetsImg, sx, sy, sw, sh, -width / 2, -height, width, height);
+      ctx.restore();
+      return true;
+    }
+
     // Audio context setup
     let actx = null;
+    const activeOscillators = new Set();
+    let clearSoundPlayed = false;
+
+    function stopAllTones() {
+      for (const oscillator of activeOscillators) {
+        try { oscillator.stop(); } catch (e) { }
+        try { oscillator.disconnect(); } catch (e) { }
+      }
+      activeOscillators.clear();
+    }
+
     function ensureAudio() {
       if (!actx) {
         try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
@@ -294,9 +421,15 @@ export default function GameCanvas({
       o.frequency.setValueAtTime(freq, t0);
       if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(vol || 0.14, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(vol ?? 0.14, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g).connect(actx.destination);
+      activeOscillators.add(o);
+      o.onended = () => {
+        activeOscillators.delete(o);
+        try { o.disconnect(); } catch (e) { }
+        try { g.disconnect(); } catch (e) { }
+      };
       o.start(t0); o.stop(t0 + dur + 0.03);
     }
 
@@ -310,7 +443,11 @@ export default function GameCanvas({
       else if (n === 'bump') tone(170, 0.09, 'square', 0.11, 110);
       else if (n === 'hurt') tone(380, 0.32, 'sawtooth', 0.18, 90);
       else if (n === '1up') { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'square', 0.13, null, i * 0.09)); }
-      else if (n === 'clear') { [523, 659, 784, 1047, 1319, 1047, 1319].forEach((f, i) => tone(f, 0.2, 'square', 0.14, null, i * 0.14)); }
+      else if (n === 'clear') {
+        [523, 659, 784, 1047, 1319].forEach((f, i) =>
+          tone(f, 0.09, 'triangle', 0.035, null, i * 0.08)
+        );
+      }
       else if (n === 'start') tone(523, 0.1, 'square', 0.13, 784);
       else if (n === 'gem') { tone(1175, 0.08, 'triangle', 0.13); tone(1568, 0.14, 'triangle', 0.13, null, 0.06); }
       else if (n === 'power') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.10, 'square', 0.14, null, i * 0.06)); }
@@ -391,11 +528,18 @@ export default function GameCanvas({
     }
 
     // Engine entities setup
-    function makeEnemy(s) {
+    function makeEnemy(s, index) {
+      const level = propsRef.current.currentLevel;
+      let variant = null;
+      if (level === 7) variant = index % 2; // armored ram / snow leopard
+      else if (level === 8) variant = 2;   // Hewraman stone golem
+      else if (level === 9) variant = 3;   // Newroz fire spirit
+      const themedSpeeds = [1.35, 1.7, 0.9, 1.45];
+      const speed = variant == null ? ENEMY_SPEED : themedSpeeds[variant];
       return {
         x: s.c * TILE + (TILE - EW) / 2, y: s.r * TILE - EH, w: EW, h: EH,
-        vx: -ENEMY_SPEED, vy: 0, dir: -1, onGround: false, dead: false,
-        deadT: 0, anim: Math.random() * 6
+        vx: -speed, vy: 0, dir: -1, onGround: false, dead: false,
+        deadT: 0, anim: Math.random() * 6, variant, speed
       };
     }
     function resetEnemies() { enemies = enemySpawns.map(makeEnemy); }
@@ -441,6 +585,7 @@ export default function GameCanvas({
 
     // Engine gameplay states
     let localState = 'title';
+    let stateBeforePause = 'playing';
     let score = 0, coinCount = 0, lives = 3, timer = TIME_START, best = 0;
     let cameraX = 0, tick = 0, clearT = 0, jumpBuf = 0;
 
@@ -449,6 +594,8 @@ export default function GameCanvas({
     }
 
     function newGame() {
+      stopAllTones();
+      clearSoundPlayed = false;
       buildLevel(); resetEnemies(); resetCoins(true); resetItems(true); resetBlocks();
       placePlayer(); particles = []; floats = []; projs = [];
       score = 0; coinCount = 0; lives = 3; timer = TIME_START; player.invul = 40;
@@ -461,6 +608,12 @@ export default function GameCanvas({
         addFloat(player.x, player.y - 40, propsRef.current.t.tight_timing || "FORTRESS RUSH!", "#ff8c00");
       } else if (propsRef.current.currentLevel === 6) {
         addFloat(player.x, player.y - 40, propsRef.current.t.mind_lost || "MIND'S END!", "#ff3060");
+      } else if (propsRef.current.currentLevel === 7) {
+        addFloat(player.x, player.y - 40, propsRef.current.t.title_l8 || "ZAGROS STORM!", "#9fdcff");
+      } else if (propsRef.current.currentLevel === 8) {
+        addFloat(player.x, player.y - 40, propsRef.current.t.title_l9 || "HEWRAMAN MIST", "#d9f4dd");
+      } else if (propsRef.current.currentLevel === 9) {
+        addFloat(player.x, player.y - 40, propsRef.current.t.title_l10 || "NEWROZ FIRE!", "#ff9a3d");
       }
     }
 
@@ -605,8 +758,10 @@ export default function GameCanvas({
 
     function updatePlayer() {
 
-      const maxS = keys.run ? RUN_MAX : WALK_MAX;
-      const acc = keys.run ? RUN_ACCEL : WALK_ACCEL;
+      const isKazhal = propsRef.current.selectedCharacter === 'kazhal';
+      const wantsRun = isKazhal ? !keys.run : keys.run;
+      const maxS = wantsRun ? RUN_MAX : WALK_MAX;
+      const acc = wantsRun ? RUN_ACCEL : WALK_ACCEL;
       let dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (dir !== 0) {
         player.vx += dir * acc;
@@ -684,7 +839,7 @@ export default function GameCanvas({
       }
 
       // --- Moving Cloud Platforms Collision / Landing Lock ---
-      if (player.vy >= 0 && (propsRef.current.currentLevel === 4 || propsRef.current.currentLevel === 5 || propsRef.current.currentLevel === 6)) {
+      if (player.vy >= 0 && movingPlatforms.length > 0) {
         for (const p of movingPlatforms) {
           const px = player.x + PW / 2;
           if (player.y + PH >= p.y - 12 && player.y + PH <= p.y + 12 && px >= p.x - 6 && px <= p.x + p.w + 6) {
@@ -787,7 +942,10 @@ export default function GameCanvas({
       const poleX = GOAL_COL * TILE + 18;
       if (player.x + PW / 2 >= poleX) {
         localState = 'clearing'; clearT = 0; player.vx = 0; keys.left = keys.right = false;
-        sfx('clear');
+        if (!clearSoundPlayed) {
+          clearSoundPlayed = true;
+          sfx('clear');
+        }
       }
 
       clampCam();
@@ -797,7 +955,7 @@ export default function GameCanvas({
       if (e.dead) { e.deadT -= 0.05; return; }
       e.anim += 0.15;
       e.vy += GRAVITY; if (e.vy > MAX_FALL) e.vy = MAX_FALL;
-      e.vx = e.dir * ENEMY_SPEED;
+      e.vx = e.dir * (e.speed || ENEMY_SPEED);
       e.x += e.vx;
       let hit = solidsInRect(e.x, e.y, e.w, e.h);
       if (hit.length) {
@@ -841,6 +999,7 @@ export default function GameCanvas({
       else if (clearT > 34) {
         const bonus = Math.ceil(timer) * 10;
         best = Math.max(best, score + bonus);
+        stopAllTones();
         onStateChange('win');
         localState = 'win';
       }
@@ -951,12 +1110,9 @@ export default function GameCanvas({
         if (localState !== 'playing') return;
         for (const e of enemies) updateEnemy(e);
         updateProjs();
-        if (propsRef.current.currentLevel === 3 || propsRef.current.currentLevel === 6) {
-          updateFallingSpikes();
-          updateTrollGem();
-        }
-        if (propsRef.current.currentLevel === 5 || propsRef.current.currentLevel === 3) updateFallingSpikes();
-        if (propsRef.current.currentLevel === 4 || propsRef.current.currentLevel === 5 || propsRef.current.currentLevel === 6) updateMovingPlatforms();
+        if (fallingSpikes.length > 0) updateFallingSpikes();
+        if (items.some(it => it.isTrollGem && !it.collected)) updateTrollGem();
+        if (movingPlatforms.length > 0) updateMovingPlatforms();
         updateParticles();
         timer -= 1 / 60;
         if (timer <= 0) { timer = 0; loseLife(); }
@@ -969,6 +1125,16 @@ export default function GameCanvas({
         updateParticles();
       }
     }
+
+    // Reuse full-screen gradients instead of allocating them every frame.
+    const backgroundGradient = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+    backgroundGradient.addColorStop(0, '#7ec8f2');
+    backgroundGradient.addColorStop(0.6, '#bfe8ff');
+    backgroundGradient.addColorStop(1, '#e7f6ff');
+    const hewramanFogGradient = ctx.createLinearGradient(0, 0, VIEW_W, 0);
+    hewramanFogGradient.addColorStop(0, 'rgba(210,238,224,.08)');
+    hewramanFogGradient.addColorStop(0.5, 'rgba(225,246,237,.22)');
+    hewramanFogGradient.addColorStop(1, 'rgba(195,229,218,.08)');
 
     // Drawing loops
     function drawSky() {
@@ -999,19 +1165,19 @@ export default function GameCanvas({
     }
 
     function drawBackground() {
-      const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-      g.addColorStop(0, '#7ec8f2'); g.addColorStop(0.6, '#bfe8ff'); g.addColorStop(1, '#e7f6ff');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      if (!bgImg.width) return;
-      const par = 0.35, scale = VIEW_H / bgImg.height, tw = bgImg.width * scale, scroll = cameraX * par;
+      const source = backgroundImg;
+      ctx.fillStyle = backgroundGradient;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      if (!source.width) return;
+      const par = 0.35, scale = VIEW_H / source.height, tw = source.width * scale, scroll = cameraX * par;
       const i0 = Math.floor(scroll / tw) - 1;
       for (let i = i0; i * tw - scroll < VIEW_W; i++) {
         const x = i * tw - scroll, flip = (((i % 2) + 2) % 2) === 1;
         if (flip) {
           ctx.save(); ctx.translate(Math.round(x) + tw, 0); ctx.scale(-1, 1);
-          ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, 0, 0, tw, VIEW_H); ctx.restore();
+          ctx.drawImage(source, 0, 0, source.width, source.height, 0, 0, tw, VIEW_H); ctx.restore();
         }
-        else ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, Math.round(x), 0, tw, VIEW_H);
+        else ctx.drawImage(source, 0, 0, source.width, source.height, Math.round(x), 0, tw, VIEW_H);
       }
     }
 
@@ -1028,7 +1194,13 @@ export default function GameCanvas({
       } else if (t === 'block') {
         const bs = blockState.get(key(c, r));
         const dy = bs && bs.bump > 0 ? -Math.sin(bs.bump / 9 * Math.PI) * 8 : 0;
-        blit('tile_crate', x, y + dy, TILE, TILE);
+        const level = propsRef.current.currentLevel;
+        if (level >= 7) {
+          const boxFrame = level === 8 ? 5 : 4;
+          drawKurdishAsset(boxFrame, x + TILE / 2, y + dy + TILE, TILE + 1, TILE + 1, false, 1, true);
+        } else {
+          blit('tile_crate', x, y + dy, TILE, TILE);
+        }
         if (bs && bs.used) { ctx.fillStyle = 'rgba(18,10,26,.42)'; ctx.fillRect(x, y + dy, TILE, TILE); }
         else { const bl = 0.5 + 0.5 * Math.sin(tick * 0.12 + c); ctx.fillStyle = 'rgba(255,244,180,' + (0.16 * bl) + ')'; ctx.fillRect(x + 4, y + dy + 4, TILE - 8, 5); }
       }
@@ -1100,6 +1272,29 @@ export default function GameCanvas({
     function drawEnemy(e) {
       const cx = e.x + e.w / 2, by = e.y + e.h;
       const sh = FRAMES['snail_walk0'][3], k = 40 / sh;
+      if (e.variant != null) {
+        const pulse = 1 + Math.sin(e.anim * 1.6) * 0.035;
+        const sizes = [72, 72, 66, 56];
+        const size = sizes[e.variant] * pulse;
+        // Generated frames do not all face the same way: the ram faces left,
+        // while the leopard and golem face right. Compare the authored facing
+        // with the enemy's actual travel direction so visuals and motion agree.
+        const authoredFacing = [-1, 1, 1, 1][e.variant] || 1;
+        const movementDirection = e.dir < 0 ? -1 : 1;
+        const flipForMovement = movementDirection !== authoredFacing;
+        if (e.variant === 3 && !e.dead) {
+          const glow = ctx.createRadialGradient(cx, by - 27, 2, cx, by - 27, 34);
+          glow.addColorStop(0, 'rgba(255,132,35,.36)');
+          glow.addColorStop(1, 'rgba(255,80,10,0)');
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, by - 27, 34, 0, Math.PI * 2); ctx.fill();
+        }
+        if (e.dead) {
+          if (e.deadT > 0) drawKurdishAsset(e.variant, cx, by, size * 1.08, size * 0.34, flipForMovement, Math.max(0, e.deadT));
+          return;
+        }
+        drawKurdishAsset(e.variant, cx, by + 4, size, size, flipForMovement);
+        return;
+      }
       if (e.dead) {
         if (e.deadT > 0) { ctx.save(); ctx.globalAlpha = Math.max(0, e.deadT); blitAnchor('snail_squash', cx, by, k * 1.05, e.dir > 0); ctx.restore(); }
         return;
@@ -1107,6 +1302,62 @@ export default function GameCanvas({
       const seq = ['snail_walk0', 'snail_walk1', 'snail_walk2', 'snail_walk1'];
       const name = seq[Math.floor(e.anim * 1.1) % 4];
       blitAnchor(name, cx, by + 2, k, e.dir > 0);
+    }
+
+    function drawKurdishDecorations(c0, c1) {
+      const level = propsRef.current.currentLevel;
+      if (level < 7) return;
+      for (let c = Math.max(0, c0); c <= Math.min(LW - 1, c1); c++) {
+        if (!isSolid(c, 9) || isSolid(c, 8)) continue;
+        if (level === 7 && c > 6 && c % 43 === 7) {
+          drawKurdishAsset(7, c * TILE + 24, GROUND_ROW * TILE + 2, 76, 76);
+        } else if (level === 8 && c > 8 && c % 31 === 11) {
+          drawKurdishAsset(4, c * TILE + 24, GROUND_ROW * TILE + 2, 46, 46, false, 0.82);
+        } else if (level === 9 && c > 5 && c % 17 === 6) {
+          drawKurdishAsset(6, c * TILE + 24, GROUND_ROW * TILE + 3, 54, 54);
+        }
+      }
+    }
+
+    function drawWeather() {
+      const level = propsRef.current.currentLevel;
+      if (level === 7) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(175,220,255,.38)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i < 72; i++) {
+          const x = ((i * 137 + tick * 13) % (VIEW_W + 100)) - 50;
+          const y = ((i * 83 + tick * 21) % (VIEW_H + 80)) - 40;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 9, y + 23);
+        }
+        ctx.stroke();
+        const flash = tick % 360;
+        if (flash < 3 || (flash > 8 && flash < 11)) {
+          ctx.fillStyle = `rgba(205,228,255,${flash < 3 ? 0.22 : 0.1})`;
+          ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        }
+        ctx.restore();
+      } else if (level === 8) {
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const y = 90 + i * 105 + Math.sin(tick * 0.012 + i) * 18;
+          ctx.fillStyle = hewramanFogGradient;
+          ctx.fillRect(-40 + Math.sin(tick * 0.008 + i) * 55, y, VIEW_W + 80, 45);
+        }
+        ctx.restore();
+      } else if (level === 9) {
+        ctx.save();
+        for (let i = 0; i < 48; i++) {
+          const x = (i * 149 + Math.sin(i * 2.7) * 80) % VIEW_W;
+          const y = VIEW_H - ((i * 71 + tick * (1.2 + (i % 4) * 0.28)) % (VIEW_H + 30));
+          const a = 0.35 + (i % 3) * 0.18;
+          ctx.fillStyle = i % 4 === 0 ? `rgba(255,231,116,${a})` : `rgba(255,108,38,${a})`;
+          ctx.fillRect(x, y, i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+        }
+        ctx.restore();
+      }
     }
 
     function drawPlayer() {
@@ -1137,7 +1388,51 @@ export default function GameCanvas({
       
       let drawn = false;
       const char = propsRef.current.selectedCharacter;
-      if (char === 'kurdish-male') {
+      if (char === 'kurdish') {
+        let row = 0;
+        let frame = 0;
+
+        if (!player.onGround) {
+          row = 2;
+          if (player.vy < -10) frame = 2;
+          else if (player.vy < -4) frame = 3;
+          else if (player.vy < 3) frame = 4;
+          else frame = 5;
+        } else if (player.landSquash > 0.55) {
+          row = 2;
+          frame = 6;
+        } else if (player.landSquash > 0.05) {
+          row = 2;
+          frame = 7;
+        } else if (Math.abs(player.vx) > 0.4) {
+          row = keys.run ? 1 : 0;
+          // runPhase already advances with velocity. Dividing here keeps the
+          // authored sheet near 8 FPS walking and 16 FPS running instead of
+          // racing through frames at 40-75 FPS.
+          frame = ((Math.floor(player.runPhase / (keys.run ? 3.75 : 5.5)) % 8) + 8) % 8;
+        } else if (localState === 'clearing' || localState === 'win') {
+          frame = Math.floor(tick / 14) % 8;
+        }
+
+        drawn = drawKurdishWarriorFrame(row, frame, cx, by + 2, flip);
+      } else if (char === 'kazhal') {
+        let sheet = kazhalSheets.walk;
+        let frame = 0;
+
+        if (!player.onGround) {
+          sheet = kazhalSheets.run;
+          frame = player.vy < -4 ? 0 : 12;
+        } else if (player.landSquash > 0.05) {
+          sheet = kazhalSheets.run;
+          frame = 11;
+        } else if (Math.abs(player.vx) > 0.4) {
+          const kazhalRunning = !keys.run;
+          sheet = kazhalRunning ? kazhalSheets.run : kazhalSheets.walk;
+          frame = ((Math.floor(player.runPhase / (kazhalRunning ? 3.3 : 3.7)) % 25) + 25) % 25;
+        }
+
+        drawn = drawKazhalFrame(sheet, frame, cx, by + 2, flip);
+      } else if (char === 'kurdish-male') {
         let img;
         if (localState === 'clearing' || localState === 'win') {
           img = salahadinImages.idle[Math.floor(tick / 12) % 4];
@@ -1217,9 +1512,10 @@ export default function GameCanvas({
       }
       for (const s of spikes) drawSpike(s);
       for (const s of fallingSpikes) drawFallingSpike(s);
-      if (propsRef.current.currentLevel === 4 || propsRef.current.currentLevel === 5 || propsRef.current.currentLevel === 6) {
+      if (movingPlatforms.length > 0) {
         for (const p of movingPlatforms) drawMovingPlatform(p);
       }
+      drawKurdishDecorations(c0, c1);
       drawGoal();
       for (const c of coins) drawCoin(c);
       for (const it of items) drawItem(it);
@@ -1260,6 +1556,7 @@ export default function GameCanvas({
       if (!assetsReady) { drawLoading(); return; }
       drawBackground();
       drawWorld();
+      drawWeather();
     }
 
     // React Stats Sync Ref Optimizers
@@ -1283,39 +1580,62 @@ export default function GameCanvas({
     let frameAcc = 0;
     const FRAME_STEP = 1000 / 60;
     let loopId = null;
+    let lastAmbientTime = 0;
+    let lastRenderTime = 0;
 
     function loop(now) {
       loopId = requestAnimationFrame(loop);
+
+      if (propsRef.current.muted && activeOscillators.size > 0) {
+        stopAllTones();
+      }
 
       // Handle screen-state transitions dispatched from React
       const parentState = propsRef.current.gameState;
       if (parentState === 'playing' && localState !== 'playing') {
         if (localState === 'title' || localState === 'over' || localState === 'win') {
           newGame();
-        } else {
-          localState = 'playing';
+        } else if (localState === 'paused') {
+          localState = stateBeforePause;
         }
       } else if (parentState === 'paused' && localState !== 'paused') {
+        stateBeforePause = localState;
         localState = 'paused';
       } else if (parentState === 'title' && localState !== 'title') {
+        stopAllTones();
+        keys.left = keys.right = keys.jump = keys.run = false;
         localState = 'title';
         buildLevel(); resetEnemies(); resetCoins(true); resetItems(true); resetBlocks(); placePlayer(); clampCam();
       }
 
+      const activeGameplay = localState === 'playing' || localState === 'clearing';
       frameAcc += now - lastFrameTime;
       lastFrameTime = now;
       if (frameAcc > 200) frameAcc = 200;
 
-      let steps = 0;
-      while (frameAcc >= FRAME_STEP && steps < 5) {
-        update();
-        frameAcc -= FRAME_STEP;
-        steps++;
-        tick++;
+      if (activeGameplay) {
+        let steps = 0;
+        while (frameAcc >= FRAME_STEP && steps < 5) {
+          update();
+          frameAcc -= FRAME_STEP;
+          steps++;
+          tick++;
+        }
+      } else {
+        frameAcc = 0;
+        if (now - lastAmbientTime >= 50) {
+          update();
+          tick++;
+          lastAmbientTime = now;
+        }
       }
 
-      render();
-      syncStatsToReact();
+      // Menus and paused screens only need 20 FPS; gameplay stays full-rate.
+      if (activeGameplay || now - lastRenderTime >= 50) {
+        render();
+        syncStatsToReact();
+        lastRenderTime = now;
+      }
     }
 
     // Bootstrap
@@ -1324,8 +1644,11 @@ export default function GameCanvas({
 
     return () => {
       cancelAnimationFrame(loopId);
+      stopAllTones();
+      shootTriggerRef.current = () => {};
+      if (actx && actx.state !== 'closed') actx.close().catch(() => {});
     };
-  }, [currentLevel]); // Rebuild stage objects strictly when Level ID is swapped in the React frontend
+  }, [currentLevel, selectedCharacter]); // Rebuild only when the chosen stage or hero changes.
 
   return <canvas ref={canvasRef} id="game" width="960" height="528" />;
 }

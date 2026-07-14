@@ -13,7 +13,8 @@ export default function TitleScreen({
 
   const characters = [
     { id: 'leaf', name: lang === 'ku' ? 'لێف' : (lang === 'ja' ? 'リーフ' : 'Leaf'), desc: t.character_desc_leaf, previewClass: 'char-preview leaf' },
-    { id: 'kurdish', name: lang === 'ku' ? 'کوردە' : (lang === 'ja' ? 'クルド' : 'Kurdish'), desc: t.character_desc_kurdish, previewClass: 'char-preview' },
+    { id: 'kurdish', name: lang === 'ku' ? 'ڕۆژین' : (lang === 'ja' ? 'ロジン' : 'Rojin'), desc: t.character_desc_kurdish, previewClass: 'char-preview kurdish-warrior-custom' },
+    { id: 'kazhal', name: lang === 'ku' ? 'کەژاڵ' : (lang === 'ja' ? 'カジャル' : 'Kazhal'), desc: t.character_desc_kazhal, previewClass: 'char-preview kazhal-custom' },
     { id: 'kurdish-male', name: lang === 'ku' ? 'سەلاحەدین' : (lang === 'ja' ? 'サラディン' : 'Saladin'), desc: t.character_desc_saladin, previewClass: 'char-preview kurdish-male-custom' }
   ];
 
@@ -24,7 +25,10 @@ export default function TitleScreen({
     { id: 3, badge: t.badge_l4, title: t.title_l4, desc: t.level_desc_troll },
     { id: 4, badge: t.badge_l5, title: t.title_l5, desc: t.level_desc_hard },
     { id: 5, badge: t.badge_l6, title: t.title_l6, desc: t.level_desc_fortress },
-    { id: 6, badge: t.badge_l7, title: t.title_l7, desc: t.level_desc_mindend }
+    { id: 6, badge: t.badge_l7, title: t.title_l7, desc: t.level_desc_mindend },
+    { id: 7, badge: t.badge_l8, title: t.title_l8, desc: t.level_desc_zagros_storm },
+    { id: 8, badge: t.badge_l9, title: t.title_l9, desc: t.level_desc_hewraman_mist },
+    { id: 9, badge: t.badge_l10, title: t.title_l10, desc: t.level_desc_newroz_fire }
   ];
 
   return (

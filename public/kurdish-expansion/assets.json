@@ -1,0 +1,26 @@
+{
+  "backgrounds": {
+    "zagrosStorm": "zagros-storm.webp",
+    "hewramanMist": "hewraman-mist.webp",
+    "newrozCitadel": "newroz-citadel.webp"
+  },
+  "atlas": {
+    "image": "kurdish-assets.png",
+    "cellWidth": 256,
+    "cellHeight": 256,
+    "columns": 4,
+    "rows": 2,
+    "frames": {
+      "zagrosRam": 0,
+      "snowLeopard": 1,
+      "stoneGolem": 2,
+      "fireSpirit": 3,
+      "rugCrate": 4,
+      "sunStoneBox": 5,
+      "newrozBrazier": 6,
+      "mountainShrine": 7
+    }
+  },
+  "generator": "built-in image generation with local chroma removal",
+  "preparationScript": "scripts/prepare_kurdish_expansion_assets.py"
+}
